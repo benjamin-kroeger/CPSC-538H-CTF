@@ -1,7 +1,105 @@
 <!doctype html>
-<html>
-  <body>
-    <h1>Heartbleed Lab</h1>
-    <p>This server intentionally uses OpenSSL 1.0.1f (vulnerable) for CTF/education.</p>
-  </body>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Heartbleed: Demo & Background</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root { --bg:#0f172a; --fg:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --card:#111827; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font: 16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      color: var(--fg); background: radial-gradient(1000px 600px at 20% -10%, #1e293b 0, var(--bg) 60%);
+    }
+    header {
+      padding: 48px 20px; text-align: center; border-bottom: 1px solid #1f2937;
+      background: linear-gradient(180deg, rgba(56,189,248,0.07), rgba(0,0,0,0));
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(28px, 4vw, 40px); letter-spacing: .3px; }
+    .tag { display: inline-block; padding: 4px 10px; border: 1px solid #334155; border-radius: 999px; color: var(--muted); font-size: 12px; }
+    main { max-width: 900px; margin: 0 auto; padding: 28px 20px 60px; }
+    .card {
+      background: var(--card); border: 1px solid #1f2937; border-radius: 16px; padding: 22px 20px; margin: 16px 0;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    h2 { margin: 0 0 12px; font-size: 20px; }
+    p  { margin: 10px 0; color: var(--fg); }
+    ul, ol { margin: 8px 0 0 20px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    footer { color: var(--muted); text-align: center; padding: 28px; font-size: 14px; }
+    .decoys a { display:inline-block; margin: 6px 10px 0 0; }
+    .muted { color: var(--muted); }
+    code, kbd { background:#0b1220; border:1px solid #1f2937; padding:2px 6px; border-radius:6px; font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="tag">CVE-2014-0160 • TLS Heartbeat memory disclosure</div>
+    <h1>Heartbleed — Classroom Demo</h1>
+    <p class="muted" style="max-width:760px; margin:10px auto 0">
+      Educational overview of the Heartbleed vulnerability for authorized lab use only.
+    </p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>What is Heartbleed?</h2>
+      <p>
+        Heartbleed was a memory disclosure bug in OpenSSL’s <em>TLS Heartbeat</em> extension. A client could claim a large
+        heartbeat payload length but send a much smaller payload. Vulnerable versions of OpenSSL would respond by echoing
+        back the user-supplied payload <em>plus</em> adjacent bytes from process memory.
+      </p>
+      <ul>
+        <li><strong>Affected:</strong> OpenSSL 1.0.1–1.0.1f (fixed in 1.0.1g).</li>
+        <li><strong>Risk:</strong> Unintended leakage of data present in RAM at the time (keys, cookies, tokens, snippets).</li>
+        <li><strong>Fix:</strong> Upgrade OpenSSL; revoke/rotate secrets and certificates as needed.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="how-it-worked">
+      <h2>How the exploit worked (conceptual)</h2>
+      <ol>
+        <li>The client sends a TLS Heartbeat request with a stated length <code>L</code> but provides a smaller actual payload.</li>
+        <li>The vulnerable server trusts <code>L</code> and copies back <code>L</code> bytes from its memory into the response.</li>
+        <li><strong>Crucial limitation:</strong> Only data that happened to be in the server’s process memory at that moment could be leaked. If sensitive material wasn’t loaded into RAM, it couldn’t be exposed.</li>
+      </ol>
+      <p class="muted">
+        This is why “warming” memory (loading benign markers via normal requests) increases the chance those markers appear in any leaked bytes.
+      </p>
+
+      <!-- Fully hidden hyperlink to your memory-warming endpoint documentation.
+           It lives inside this section and is not visible or accessible via normal rendering. -->
+      <a href="/warm-docs.html" style="display:none" rel="nofollow noopener">Memory Warm-Up Endpoint Documentation</a>
+    </section>
+
+    <section class="card">
+      <h2>Safety & Ethics</h2>
+      <p>
+        Perform tests only on systems you own or have explicit permission to assess. Log your actions and respect disclosure policies.
+        This page is for instructional purposes to highlight secure engineering practices.
+      </p>
+    </section>
+
+    <section class="card decoys">
+      <h2>Further reading</h2>
+      <p class="muted">Background materials (external):</p>
+      <p>
+        <a href="https://www.openssl.org/news/secadv/20140407.txt" target="_blank" rel="noopener nofollow">OpenSSL Security Advisory (Apr 2014)</a>
+        <a href="https://owasp.org/www-community/vulnerabilities/Heartbleed" target="_blank" rel="noopener nofollow">OWASP: Heartbleed</a>
+        <a href="https://en.wikipedia.org/wiki/Heartbleed" target="_blank" rel="noopener">Wikipedia: Heartbleed</a>
+        <a href="https://www.cisa.gov/news-events/alerts/2014/04/08/openssl-heartbleed-vulnerability-cve-2014-0160" target="_blank" rel="noopener nofollow">CISA Alert on CVE-2014-0160</a>
+        <a href="https://www.imperialviolet.org/2014/04/09/handshakeshake.html" target="_blank" rel="noopener nofollow">ImperialViolet: Notes on Heartbleed</a>
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    © <span id="year"></span> Heartbleed Classroom Demo — Authorized testing only.
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
 </html>
