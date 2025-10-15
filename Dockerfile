@@ -5,15 +5,15 @@ ARG NGINX_VER=1.5.13
 ENV OPENSSL_PREFIX=/opt/openssl-${OPENSSL_VER}
 ENV PATH="${OPENSSL_PREFIX}/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
-# Build deps
+# Build deps (plus libperl for embedded Perl)
 RUN apt-get -o Acquire::Check-Valid-Until=false update && \
     apt-get install -y --no-install-recommends \
-      build-essential ca-certificates curl zlib1g-dev libpcre3-dev && \
+      build-essential ca-certificates curl zlib1g-dev libpcre3-dev libperl-dev && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /tmp/build
 
-# --- Build & install OpenSSL 1.0.1f (vulnerable) ---
+# --- Build & install vulnerable OpenSSL 1.0.1f ---
 RUN set -e; \
     curl -fsSL https://www.openssl.org/source/old/1.0.1/openssl-${OPENSSL_VER}.tar.gz -o openssl.tar.gz \
     || curl -fsSL https://openssl-library.org/source/old/1.0.1/openssl-${OPENSSL_VER}.tar.gz -o openssl.tar.gz; \
@@ -23,34 +23,34 @@ RUN set -e; \
     make -j1; \
     make install_sw
 
-# --- Build & install Nginx linked to that OpenSSL ---
+# --- Build & install Nginx linked to that OpenSSL, with embedded Perl ---
 RUN curl -fsSL http://nginx.org/download/nginx-${NGINX_VER}.tar.gz -o nginx.tar.gz && \
     tar xzf nginx.tar.gz && \
     cd nginx-${NGINX_VER} && \
-    # Turn off -Werror and crypt-related code paths
     export CFLAGS="-O2 -Wno-error -Wno-error=implicit-fallthrough -Wno-implicit-fallthrough -DNGX_CRYPT=0 -D_GNU_SOURCE" && \
     ./configure \
       --with-http_ssl_module \
       --with-http_gzip_static_module \
       --with-pcre \
+      --with-http_perl_module \
       --without-http_auth_basic_module \
       --prefix=/opt/nginx \
       --with-cc-opt="-I${OPENSSL_PREFIX}/include ${CFLAGS}" \
       --with-ld-opt="-Wl,-rpath,${OPENSSL_PREFIX}/lib -L${OPENSSL_PREFIX}/lib" && \
-    # Belt-and-suspenders: scrub any -Werror left by configure
     sed -ri 's/[[:space:]]-Werror([[:space:]]|$)//g' objs/Makefile && \
     make -j"$(nproc)" && make install
 
-# Self-signed cert (use the vulnerable openssl we just installed)
+# Self-signed cert
 RUN mkdir -p /opt/nginx/conf/certs && \
     openssl req -x509 -nodes -days 3650 -newkey rsa:2048 \
       -subj "/CN=localhost" \
       -keyout /opt/nginx/conf/certs/key.pem \
       -out /opt/nginx/conf/certs/cert.pem
 
-# Minimal site
-RUN mkdir -p /opt/nginx/html
+# Site + Perl handler
+RUN mkdir -p /opt/nginx/html /etc/nginx/perl
 COPY html/ /opt/nginx/html/
+COPY warm.pm /etc/nginx/perl/warm.pm
 COPY nginx.conf /opt/nginx/conf/nginx.conf
 
 EXPOSE 443

