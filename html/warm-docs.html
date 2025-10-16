@@ -1,195 +1,423 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <title>warm — Memory-Warming Endpoint (CTF/Lab Documentation)</title>
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <style>
-    :root { --bg:#0b1220; --fg:#e5e7eb; --muted:#9aa4b2; --card:#0f172a; --accent:#60a5fa; --bad:#ef4444; --ok:#22c55e; --code:#0b1323; }
-    * { box-sizing: border-box; }
-    body { margin:0; color:var(--fg); background:linear-gradient(180deg,#0b1220,#0a0f1c 60%); font:15px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; }
-    header { padding:24px 16px; border-bottom:1px solid #1f2a44; background:#0c1427; position:sticky; top:0; z-index:2; }
-    h1 { margin:0 0 6px; font-size:24px; letter-spacing:.2px; }
-    .tag { font-size:12px; color:#cbd5e1; }
-    main { max-width:1060px; margin: 0 auto; padding: 24px 16px 60px; }
-    section.card { background:var(--card); border:1px solid #1e293b; border-radius:14px; padding:18px 16px; margin:16px 0; box-shadow:0 8px 30px rgba(0,0,0,.25); }
-    h2 { margin:0 0 10px; font-size:18px; }
-    h3 { margin:14px 0 6px; font-size:16px; }
-    p { margin:8px 0; color:var(--fg); }
-    .muted { color:var(--muted); }
-    .warn { background:rgba(239,68,68,.12); border:1px solid rgba(239,68,68,.45); color:#fecaca; padding:14px; border-radius:12px; }
-    .ok { color:var(--ok); }
-    code, pre, kbd { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
-    pre { background:var(--code); border:1px solid #1f2937; padding:12px; border-radius:10px; overflow:auto; }
-    code.inline { background:var(--code); border:1px solid #1f2937; padding:2px 6px; border-radius:6px; }
-    table { width:100%; border-collapse: collapse; margin:8px 0; }
-    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid #1f2937; vertical-align:top; }
-    th { color:#cbd5e1; font-weight:600; }
-    .kbd { background:#0b1323; border:1px solid #1f2937; padding:2px 6px; border-radius:6px; }
-    a { color:var(--accent); text-decoration:none; }
-    a:hover { text-decoration:underline; }
-    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:12px; }
-    footer { color:var(--muted); text-align:center; padding:24px; font-size:13px; }
-  </style>
+    <meta charset="utf-8"/>
+    <title>warm — Memory-Warming Endpoint (CTF/Lab Documentation)</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <style>
+        :root {
+            --bg: #0b1220;
+            --fg: #e5e7eb;
+            --muted: #9aa4b2;
+            --card: #0f172a;
+            --accent: #60a5fa;
+            --bad: #ef4444;
+            --ok: #22c55e;
+            --code: #0b1323;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: var(--fg);
+            background: linear-gradient(180deg, #0b1220, #0a0f1c 60%);
+            font: 15px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        header {
+            padding: 24px 16px;
+            border-bottom: 1px solid #1f2a44;
+            background: #0c1427;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        h1 {
+            margin: 0 0 6px;
+            font-size: 24px;
+            letter-spacing: .2px;
+        }
+
+        .tag {
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+
+        main {
+            max-width: 1060px;
+            margin: 0 auto;
+            padding: 24px 16px 60px;
+        }
+
+        section.card {
+            background: var(--card);
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            padding: 18px 16px;
+            margin: 16px 0;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .25);
+        }
+
+        h2 {
+            margin: 0 0 10px;
+            font-size: 18px;
+        }
+
+        h3 {
+            margin: 14px 0 6px;
+            font-size: 16px;
+        }
+
+        p {
+            margin: 8px 0;
+            color: var(--fg);
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .warn {
+            background: rgba(239, 68, 68, .12);
+            border: 1px solid rgba(239, 68, 68, .45);
+            color: #fecaca;
+            padding: 14px;
+            border-radius: 12px;
+        }
+
+        .ok {
+            color: var(--ok);
+        }
+
+        code, pre, kbd {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        pre {
+            background: var(--code);
+            border: 1px solid #1f2937;
+            padding: 12px;
+            border-radius: 10px;
+            overflow: auto;
+        }
+
+        code.inline {
+            background: var(--code);
+            border: 1px solid #1f2937;
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 8px 0;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 1px solid #1f2937;
+            vertical-align: top;
+        }
+
+        th {
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        .kbd {
+            background: #0b1323;
+            border: 1px solid #1f2937;
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+
+        a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 12px;
+        }
+
+        footer {
+            color: var(--muted);
+            text-align: center;
+            padding: 24px;
+            font-size: 13px;
+        }
+    </style>
 </head>
 <body>
-  <header>
+<header>
     <h1><code>warm</code> — Memory-Warming Endpoint</h1>
-    <div class="tag">Perl <span class="muted">ngx_perl</span> handler for Heartbleed classroom demos • <span class="muted">authorized use only</span></div>
-  </header>
+    <div class="tag">Perl <span class="muted">ngx_perl</span> handler for Heartbleed classroom demos • <span class="muted">authorized use only</span>
+    </div>
+</header>
 
-  <main>
+<main>
     <section class="card warn">
-      <h2>⚠️ EXTREME WARNING — Read First</h2>
-      <ul>
-        <li>Invoking this endpoint loads your <strong>FLAG</strong> into the server’s process memory in large allocations by design.</li>
-        <li>If a vulnerable TLS service is reachable (e.g., Heartbleed demo), <strong>anyone who can reach it may recover bytes from RAM</strong>, including the FLAG.</li>
-        <li><strong>Procedure:</strong> run it <em>once</em>, immediately perform your Heartbleed probe. Be quick</li>
-      </ul>
+        <h2>⚠️ EXTREME WARNING — Read First</h2>
+        <ul>
+            <li>Invoking this endpoint loads your <strong>FLAG</strong> into the server’s process memory in large allocations by design.</li>
+            <li>If a vulnerable TLS service is reachable (e.g., Heartbleed demo), <strong>anyone who can reach it may recover bytes from RAM</strong>,
+                including the FLAG.
+            </li>
+            <li><strong>Procedure:</strong> warm once, then immediately perform your authorized Heartbleed probe.</li>
+        </ul>
     </section>
 
     <section class="card">
-      <h2>Overview</h2>
-      <p>
-        The handler builds a <em>chunk</em> <code class="inline">"A"×8192 + FLAG + "B"×8192</code> and repeats it <code class="inline">REPEATS</code> times to create a large buffer <code class="inline">$BUF</code>.
-        Optional query parameters let you regenerate the buffer, adjust its size, and perform ephemeral allocation “sprays” to influence allocator free lists near typical TLS sizes.
-      </p>
-      <div class="grid">
-        <div>
-          <h3>Initialization</h3>
-          <ul>
-            <li>Reads <code class="inline">FLAG</code> from environment (default <code class="inline">flag{demo}</code>).</li>
-            <li>Repeats the chunk <code class="inline">REPEATS</code> times (default <code class="inline">4096</code> ≈ ~64&nbsp;MiB total).</li>
-            <li>Allocates small neighbor blocks (4&nbsp;KiB each) to keep memory “busy”.</li>
-          </ul>
+        <h2>Overview</h2>
+        <p>
+            The handler builds a <em>chunk</em> <code class="inline">"A"×8192 + MARKER + "B"×8192</code> and repeats it <code
+                class="inline">REPEATS</code> times to create a large buffer <code class="inline">$BUF</code>. The embedded MARKER is:
+        </p>
+        <pre><code>FLAG=&gt; &lt;base64url( rotl1( xor(FLAG, key) ) )&gt; ;NAME=&lt;name&gt; &lt;=FLAG</code></pre>
+        <p class="muted">
+            <strong>key</strong> is <code>?secret=...</code> if provided, otherwise <code>md5_hex(remote_addr)</code>. The Base64URL makes the marker
+            fully printable so hex/ASCII viewers won’t corrupt it.
+        </p>
+        <div class="grid">
+            <div>
+                <h3>Initialization</h3>
+                <ul>
+                    <li>Reads <code class="inline">FLAG</code> from environment (default <code class="inline">flag{demo}</code>).</li>
+                    <li>Repeats the chunk <code class="inline">REPEATS</code> times (default <code class="inline">4096</code> ≈ ~64&nbsp;MiB total).
+                    </li>
+                    <li>Allocates neighbor blocks (4&nbsp;KiB each) to keep memory “busy”.</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Per-request behavior</h3>
+                <ul>
+                    <li><code class="inline">regen=1</code> forces a fresh big allocation now.</li>
+                    <li><code class="inline">rep=&lt;int&gt;</code> changes repeat count (takes effect on <code class="inline">regen</code>).</li>
+                    <li><code class="inline">spray=...</code> does ephemeral allocation “sprays” embedding the same MARKER once per block (freed
+                        afterward).
+                    </li>
+                </ul>
+            </div>
         </div>
-        <div>
-          <h3>Per-request behavior</h3>
-          <ul>
-            <li><code class="inline">regen=1</code> forces a fresh big allocation <em>now</em>.</li>
-            <li><code class="inline">rep=&lt;int&gt;</code> changes the repeat count for subsequent regenerations.</li>
-            <li><code class="inline">spray=...</code> performs ephemeral allocations (freed at end) that each embed the FLAG once.</li>
-          </ul>
+    </section>
+
+    <section class="card">
+        <h2>Quick Start</h2>
+        <h3>Warm once, then probe</h3>
+        <pre><code># 1) Warm memory (pick a secret and student name)
+            curl -sS 'https://your-host:80/warm?regen=1&amp;spray=4k,8k,12k,16k,24k&amp;noise=64&amp;name=your-name&amp;secret=your-random-string'
+            curl -sS 'https://your-host:80/warm?spray=4k,8k,12k,16k,24k&noise=64&name=your-name&amp;secret=your-random-string
+
+# 2) (immediately) run your authorized Heartbleed probe against the TLS service</code></pre>
+        <p class="muted">Use on an isolated lab host only.</p>
+    </section>
+
+    <section class="card">
+        <h2>Endpoint Semantics</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Parameter</th>
+                <th>Type / Format</th>
+                <th>Default</th>
+                <th>Effect</th>
+                <th>Example</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td><code>probe</code></td>
+                <td>flag (<span class="muted">any value</span>)</td>
+                <td>absent</td>
+                <td>Returns JSON diagnostics instead of plain text.</td>
+                <td><code>/warm?probe=1</code></td>
+            </tr>
+            <tr>
+                <td><code>rep</code></td>
+                <td>integer &gt; 0</td>
+                <td><code>REPEATS</code> env (default 4096)</td>
+                <td>Updates repeat count for the big buffer (apply with <code class="inline">regen</code>).</td>
+                <td><code>/warm?rep=2048</code></td>
+            </tr>
+            <tr>
+                <td><code>regen</code></td>
+                <td>flag</td>
+                <td>absent</td>
+                <td>Frees old <code class="inline">$BUF</code> and reallocates a fresh one using current params.</td>
+                <td><code>/warm?regen=1</code></td>
+            </tr>
+            <tr>
+                <td><code>spray</code></td>
+                <td>CSV sizes: <code>4k,8k,12k,16k,24k</code> (also supports bytes/<code>k</code>/<code>m</code>)</td>
+                <td>absent</td>
+                <td>Ephemeral allocations (capped ~16&nbsp;MiB total), each embedding the MARKER once; freed at end.</td>
+                <td><code>/warm?spray=4k,8k,12k,24k</code></td>
+            </tr>
+            <tr>
+                <td><code>noise</code></td>
+                <td>integer ≥ 0</td>
+                <td>0</td>
+                <td>Adds that many extra 4&nbsp;KiB ephemeral blocks to the spray, up to the cap.</td>
+                <td><code>/warm?spray=8k,16k&amp;noise=64</code></td>
+            </tr>
+            <tr>
+                <td><code>secret</code></td>
+                <td>string</td>
+                <td><code>md5_hex(remote_addr)</code></td>
+                <td>XOR key used before rotation and Base64URL. If omitted, key is derived from client IP.</td>
+                <td><code>/warm?secret=letmein</code></td>
+            </tr>
+            <tr>
+                <td><code>name</code></td>
+                <td>string</td>
+                <td>empty</td>
+                <td>Student name inserted into the marker as <code class="inline">;NAME=&lt;name&gt;</code>.</td>
+                <td><code>/warm?name=Alice</code></td>
+            </tr>
+            </tbody>
+        </table>
+
+    </section>
+
+    <section class="card">
+        <h2>Sizing &amp; Rules of Thumb</h2>
+        <ul>
+            <li><strong>Chunk size:</strong> <code class="inline">16384 + length(MARKER)</code>.</li>
+            <li><strong>Total buffer:</strong> <code class="inline">buf_len = REPEATS × (16384 + length(MARKER))</code>.</li>
+            <li><strong>Spray cap:</strong> Ephemeral allocations limited to ~16&nbsp;MiB.</li>
+        </ul>
+    </section>
+
+    <section class="card">
+        <h2>Operational Safety Playbook</h2>
+        <ol>
+            <li>Isolate the target (private subnet, firewall allow-list for the class).</li>
+            <li>Set <code class="inline">FLAG</code> and (optionally) <code class="inline">REPEATS</code>, then start the service.</li>
+            <li>Warm once with <code class="inline">/warm?regen=1&amp;spray=...</code> (pass <code class="inline">name</code> and <code
+                    class="inline">secret</code> if desired).
+            </li>
+            <li>Immediately run Heartbleed probes from authorized clients.</li>
+            <li>Stop/restart the worker/container right after the exercise; rotate the FLAG if needed.</li>
+            <li>Keep audit logs of who accessed the target and when.</li>
+        </ol>
+        <p class="muted">Remember: Only data resident in RAM at the moment of a Heartbleed response can be leaked.</p>
+    </section>
+
+    <!-- Decryptor block -->
+    <section id="hb-decryptor"
+             style="font-family:system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol'; line-height:1.4; color:#e6e6e6; background:#111;">
+        <div style="max-width:960px; margin:2rem auto; padding:1.25rem 1.25rem 1.5rem; border:1px solid #2a2a2a; border-radius:12px; background:#181818; box-shadow:0 4px 24px rgba(0,0,0,.2);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:.75rem; margin-bottom:.5rem;">
+                <h2 style="margin:0; font-size:1.1rem; letter-spacing:.2px;">Heartbleed Flag Decryptor (Python, secret-based)</h2>
+                <button id="copyDecryptorBtn"
+                        style="cursor:pointer; padding:.4rem .7rem; font-size:.9rem; color:#111; background:#b7ff6c; border:0; border-radius:8px;"
+                        onclick="(async()=>{const btn=document.getElementById('copyDecryptorBtn'); const code=document.getElementById('decryptorCode').innerText; try{await navigator.clipboard.writeText(code); btn.textContent='Copied!'; setTimeout(()=>btn.textContent='Copy',1500);}catch(e){btn.textContent='Press Ctrl+C'; setTimeout(()=>btn.textContent='Copy',1500);}})()">
+                    Copy
+                </button>
+            </div>
+
+            <p style="margin:.25rem 0 1rem; color:#bdbdbd;">
+                Reverses <code>base64url(rotl1(xor(flag, key)))</code>. Provide your <code>?secret=...</code> (or the client IP to derive <code>md5(ip)</code>
+                if no secret was used).
+            </p>
+
+            <pre id="decryptorCode"
+                 style="margin:0; padding:1rem; overflow:auto; border-radius:10px; background:#0f0f0f; border:1px solid #242424;"><code>#!/usr/bin/env python3
+import argparse, base64, hashlib
+
+MARKER_L = "FLAG=>"
+NAME_SEP = ";NAME="
+MARKER_R = "&lt;=FLAG"
+
+def rotr1(bs: bytes) -&gt; bytes:
+    return bytes(((b &gt;&gt; 1) | ((b &amp; 1) &lt;&lt; 7)) &amp; 0xFF for b in bs)
+
+def xor_repeat(data: bytes, key: bytes) -&gt; bytes:
+    k = len(key)
+    return bytes(b ^ key[i % k] for i, b in enumerate(data))
+
+def key_bytes(secret: str = None, ip: str = None) -&gt; bytes:
+    if secret is not None:
+        return secret.encode()
+    if ip is None:
+        ip = "127.0.0.1"
+    # Match server: md5_hex(ip) string bytes
+    return hashlib.md5(ip.encode()).hexdigest().encode()
+
+def extract_b64_from_marker(s: str) -&gt; str:
+    i = s.find(MARKER_L)
+    if i &lt; 0: raise ValueError("FLAG=&gt; not found")
+    j = s.find(NAME_SEP, i + len(MARKER_L))
+    if j &lt; 0: raise ValueError(";NAME= not found")
+    return s[i + len(MARKER_L): j].strip()
+
+def decrypt_b64url(b64url_data: str, secret: str = None, ip: str = None) -&gt; str:
+    # Pad for base64 if needed (urlsafe)
+    pad = "==="[(len(b64url_data) % 4):]
+    xored_rot = base64.urlsafe_b64decode(b64url_data + pad)
+    xored = rotr1(xored_rot)
+    plain = xor_repeat(xored, key_bytes(secret, ip))
+    try:
+        return plain.decode()
+    except UnicodeDecodeError:
+        return plain.decode("latin-1")
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description="Decrypt FLAG from base64url(rotl1(xor(flag,key))).")
+    ap.add_argument("--data", help="Substring between 'FLAG=&gt;' and ';NAME=' (base64url).")
+    ap.add_argument("--marker-file", help="File containing the full marker (we'll extract).")
+    ap.add_argument("--secret", help="Secret string used on /warm?secret=...")
+    ap.add_argument("--ip", help="Client IP to derive md5(ip) if no secret was used.")
+    args = ap.parse_args()
+
+    if not (args.data or args.marker_file):
+        ap.error("Provide --data OR --marker-file")
+
+    if args.marker_file:
+        text = open(args.marker_file, "rb").read().decode("latin-1", "ignore")
+        b64 = extract_b64_from_marker(text)
+    else:
+        b64 = args.data
+
+    print(decrypt_b64url(b64, secret=args.secret, ip=args.ip))</code></pre>
+
+            <div style="margin-top:1rem; font-size:.95rem; color:#cfcfcf;">
+                <strong>Quick use:</strong>
+                <div style="margin-top:.5rem; padding:.75rem; border-radius:8px; background:#131313; border:1px dashed #2b2b2b;">
+                    <div style="margin:.35rem 0;">
+                        • Base64URL between <code>FLAG=&gt;</code> and <code>;NAME=</code>:
+                        <pre style="margin:.35rem 0 0; padding:.6rem; border-radius:6px; background:#0f0f0f; border:1px solid #242424; overflow:auto;">python3 decrypt_flag.py --data "b64url_here" --secret "letmein"</pre>
+                    </div>
+                    <div style="margin:.35rem 0;">
+                        • If you didn’t pass <code>?secret</code> when warming (server used <code>md5(ip)</code>):
+                        <pre style="margin:.35rem 0 0; padding:.6rem; border-radius:6px; background:#0f0f0f; border:1px solid #242424; overflow:auto;">python3 decrypt_flag.py --data "b64url_here" --ip "203.0.113.45"</pre>
+                    </div>
+                    <div style="margin:.35rem 0;">
+                        • Marker saved to a file (we extract the <code>FLAG=&gt;...;NAME=</code> segment automatically):
+                        <pre style="margin:.35rem 0 0; padding:.6rem; border-radius:6px; background:#0f0f0f; border:1px solid #242424; overflow:auto;">python3 decrypt_flag.py --marker-file marker.txt --secret "letmein"</pre>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>Quick Start</h2>
-      <h3>Nginx location</h3>
-      <pre><code>location /warm {
-    perl warm::handler;
-}</code></pre>
-
-
-      <h3>Warm once, then probe</h3>
-      <pre><code># 1) warm memory
-curl -sS 'https://your-host/warm?regen=1&amp;spray=4k,8k,12k,16k,24k&amp;noise=64'
-
-# 2) (immediately) run your authorized Heartbleed probe against the TLS service
-      </code></pre>
-      <p class="muted">Use on an isolated lab host only.</p>
-    </section>
-
-    <section class="card">
-      <h2>Endpoint Semantics</h2>
-      <table>
-        <thead>
-          <tr><th>Parameter</th><th>Type / Format</th><th>Default</th><th>Effect</th><th>Example</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>probe</code></td>
-            <td>flag (<span class="muted">any value</span>)</td>
-            <td>absent</td>
-            <td>Returns JSON diagnostics instead of plain text (no allocations aside from normal flow).</td>
-            <td><code>/warm?probe=1</code></td>
-          </tr>
-          <tr>
-            <td><code>rep</code></td>
-            <td>integer &gt; 0</td>
-            <td><code>REPEATS</code> env (default 4096)</td>
-            <td>Updates repeat count for the big buffer. Takes effect immediately if combined with <code>regen</code>.</td>
-            <td><code>/warm?rep=2048</code></td>
-          </tr>
-          <tr>
-            <td><code>regen</code></td>
-            <td>flag</td>
-            <td>absent</td>
-            <td>Frees the previous <code>$BUF</code> and performs a fresh allocation of the big buffer now.</td>
-            <td><code>/warm?regen=1</code></td>
-          </tr>
-          <tr>
-            <td><code>spray</code></td>
-            <td>CSV sizes: e.g. <code>4k,8k,12k,16k,24k</code> (supports bare bytes, <code>k</code>, <code>m</code>)</td>
-            <td>absent</td>
-            <td>Performs ephemeral allocations (capped at ~16&nbsp;MiB total). Each spray block embeds the FLAG once; buffers are freed at end to shape free lists.</td>
-            <td><code>/warm?spray=4k,8k,12k,24k</code></td>
-          </tr>
-          <tr>
-            <td><code>noise</code></td>
-            <td>integer ≥ 0</td>
-            <td>0</td>
-            <td>Adds that many extra 4&nbsp;KiB ephemeral “noise” blocks to the spray, up to the ~16&nbsp;MiB cap.</td>
-            <td><code>/warm?spray=8k,16k&amp;noise=64</code></td>
-          </tr>
-        </tbody>
-      </table>
-
-      <h3>Responses</h3>
-      <ul>
-        <li><strong>Default (text):</strong> <code class="inline">text/plain</code> &rarr; <code class="inline">warmed:&lt;bytes&gt;</code> — total bytes touched (big buffer + neighbors).</li>
-        <li><strong>Probe JSON:</strong> <code class="inline">application/json</code> with:
-          <pre><code>{
-  "initted": 1,
-  "repeats": 4096,
-  "chunk_len": 16384 + flag_len,
-  "buf_len": ...,
-  "flag_len": ...,
-  "first_flag_offset": ...,
-  "md5_first1MiB": "..."
-}</code></pre>
-        </li>
-        <li><strong>HEAD requests:</strong> Respect headers and skip body.</li>
-      </ul>
-    </section>
-
-    <section class="card">
-      <h2>Sizing & Rules of Thumb</h2>
-      <ul>
-        <li><strong>Chunk size:</strong> <code class="inline">16384 + length(FLAG)</code> bytes.</li>
-        <li><strong>Total buffer:</strong> <code class="inline">buf_len = REPEATS × (16384 + length(FLAG))</code>.</li>
-        <li><strong>Spray cap:</strong> Ephemeral allocations limited to ~16&nbsp;MiB to avoid OOM in lab environments.</li>
-      </ul>
-    </section>
-
-    <section class="card">
-      <h2>Operational Safety Playbook</h2>
-      <ol>
-        <li>Isolate the target (private subnet, firewall allow-list for the class).</li>
-        <li>Set <code class="inline">FLAG</code> and (optionally) <code class="inline">REPEATS</code>, then start the service.</li>
-        <li>Open <code class="inline">/warm?regen=1&amp;spray=...</code> once to warm memory.</li>
-        <li>Immediately run Heartbleed probes from authorized clients.</li>
-        <li>Stop or restart the worker/container <em>immediately after</em> the exercise; rotate the FLAG if needed.</li>
-        <li>Keep audit logs of who accessed the target and when.</li>
-      </ol>
-      <p class="muted">Remember: Only data resident in RAM at the moment of a Heartbleed response can be leaked.</p>
-    </section>
-
-    <section class="card">
-      <h2>Troubleshooting</h2>
-      <ul>
-        <li><strong>No obvious FLAG bytes in leaks?</strong> Increase pressure: use <code class="inline">regen=1</code>, add <code class="inline">spray</code> sizes around TLS record lengths (e.g., <code class="inline">4k,8k,12k,16k,24k</code>), and some <code class="inline">noise</code>.</li>
-        <li><strong>Memory too big/small?</strong> Tune <code class="inline">REPEATS</code> (env) or <code class="inline">rep</code> (query) and regenerate.</li>
-        <li><strong>OOM risk?</strong> Keep <code class="inline">REPEATS</code> moderate and remember the spray cap (~16&nbsp;MiB total for ephemeral blocks).</li>
-      </ul>
     </section>
 
     <footer>
-      © <span id="year"></span> CTF/Lab Use Only • Do not expose to the public Internet
+        © <span id="year"></span> CTF/Lab Use Only • Do not expose to the public Internet
     </footer>
-  </main>
+</main>
 
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
 </body>
 </html>

